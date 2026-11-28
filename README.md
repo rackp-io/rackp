@@ -224,3 +224,7 @@ We welcome contributions in all forms: architectural discussion, technical norm 
 
 > **Trust infrastructure for an AI-driven future.**
 > Project RACKP is an open-protocol initiative. Join us in building a responsible AI society.
+
+---
+
+<sub>日本語の参考訳: [docs/ja/README_jp.md](docs/ja/README_jp.md) (the English documents are authoritative)</sub>
