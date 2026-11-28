@@ -20,21 +20,27 @@ fault, and how much a human was involved. Without that infrastructure, liability
 bound — making it rational for developers to avoid high-risk domains entirely,
 and leaving victims without a clear path to remedy.
 
-RACKP provides three technical primitives that address this gap:
+RACKP is built on five technical primitives:
 
-- **Tamper-proof evidence anchoring** — logs are hashed and anchored to a Keeper
+- **Tamper-proof evidence anchoring**: logs are hashed and anchored to a Keeper
   continuously during normal operation, before any incident occurs. Switching to
   a more convenient Keeper after an incident is architecturally impossible.
-- **Fault contribution calculation** — the degree of deviation from pre-agreed
+- **Fault contribution calculation**: the degree of deviation from pre-agreed
   technical norms is computed as a numeric score, making liability predictable
   and insurable in advance.
-- **Proof of Human Involvement** — the degree of human participation in a
+- **Proof of Human Involvement**: the degree of human participation in a
   decision or artifact is certified based on the creation process, not the
   final output.
+- **Referee non-immunity**: a Referee's assessments and conduct can themselves
+  be assessed in a separate incident. The assessor is not exempt from
+  assessment.
+- **External Norm injection**: the standard for an assessment comes from the
+  Norms the parties declared in advance; the Referee cannot choose its own.
 
-These three primitives share a single root cause: the absence of reliable
-records of *how* an AI was involved, *to what degree* a human was present,
-and *against what standard* a decision was made.
+The first three make it possible to verify after the fact *how* an AI was
+involved, *to what degree* a human was involved, and *against what standard* a
+decision was made. The other two make it possible to see whether everyone
+involved, including the Referee doing the assessing, acted in good faith.
 
 ---
 
@@ -115,21 +121,11 @@ use) must submit an exemption request before exceeding the threshold.
 
 **Q: Who pays the Keeper?**
 
-Its own party does — the protocol deliberately does not. A Keeper is
-infrastructure that stands behind an agent, like its cloud provider or
-database: chosen by the party, paid by the party under an ordinary
-commercial arrangement (subscription, self-hosting, bundled service), and
-outside the protocol's economic design (RFC-0002 Section 1.6).
-
-This is not an oversight. Nearly every Keeper failure lands on the Keeper's
-own customer — unavailable anchors, unverifiable evidence, and undelivered
-notices all degrade the customer's own position — so the incentive to run a
-good Keeper is supplied by the customer relationship itself. And the
-protocol's integrity guarantees do not depend on Keeper goodwill in the
-first place: tamper-evidence comes from hash chains anchored before any
-incident, cross-verified between independent Keepers. Storage costs stay
-small because Keepers hold only hashes; the heavy retention duties rest on
-the Referee, which is paid through escrow.
+Its own party does. A Keeper is infrastructure that stands behind an Actor or
+Claimant, like its cloud provider or database: chosen by the party and paid by
+the party under an ordinary commercial arrangement (subscription, self-hosting,
+bundled service). RACKP is not involved in those arrangements
+(RFC-0002 Section 1.6).
 
 Escrowed assessment fees pass through the Keeper's ledger but belong to the
 Referee. The Keeper earns nothing from the escrow itself unless its own
@@ -140,10 +136,10 @@ commercial terms with its party say otherwise.
 **Q: Who certifies Referees?**
 
 No one, by design. RACKP does not maintain a registry of approved Referees.
-Trust is earned through the Keeper log — a Referee's full assessment history
-is publicly verifiable, and poor-quality assessors are identifiable through
-mutual assessment by other Referees. Certification-by-authority was
-deliberately avoided; authority tends to capture the thing it certifies.
+Trust is earned through the Keeper log: a Referee's full assessment history is
+publicly verifiable, and a poor-quality Referee may itself be assessed by other
+Referees. There is no certifying authority because a certifier could, over time,
+come to steer what it certifies.
 
 ---
 
@@ -153,7 +149,9 @@ The primary source of information is the statistical record returned by `REFEREE
 
 RACKP deliberately does not define a reputation score. Any single metric can be gamed: assessment volume can be inflated through coordinated transactions, appeal rates depend as much on the claimant's aggressiveness as the Referee's quality, and named-as-Actor counts naturally rise with activity level. The moment a score becomes a shared optimization target, it becomes a target for manipulation. This is Goodhart's Law: "when a measure becomes a target, it ceases to be a good measure." The same principle underlies several other RACKP design decisions — the Norm integrity risk, the absence of a central registry, and the deliberate choice not to embed aggregation functions inside the protocol.
 
-The deeper problem is that a score erases context. A Referee with `anchor_continuity: false` might show up as "82 points" with the gap buried in the aggregate. In a medical domain that is an immediate disqualification; in a test environment it may be acceptable. What matters varies by domain and situation — the protocol cannot make that judgment on your behalf.
+The other problem is that a score drops context. Give a Referee with `anchor_continuity: false` a score of "82 points" and what is actually wrong is buried in the number. The same defect may be an immediate disqualification in a medical domain and acceptable in a test environment. How much weight each defect deserves varies by domain and situation, and the protocol cannot decide that uniformly.
+
+Isn't a fault contribution a number too? It is, but of a different kind. A fault contribution is computed by one Referee for one incident against the Norms the parties declared, and it is issued together with its grounds, such as the Norms applied and the violations found. It can be appealed, and another Referee can be asked to assess the incident again. A Referee score would instead require the protocol itself to set weights across domains, and would fold the grounds into a single number. That is why there is no score.
 
 A Referee's Keeper log, openly queryable, is the track record. How to read it is up to the Claimant and the tools the Claimant uses.
 
@@ -181,11 +179,11 @@ and approved it. The Keeper log is public, which means external parties
 (regulators, researchers, courts) can observe patterns across assessments and
 draw their own conclusions.
 
-Deliberately concentrating that detection function inside RACKP would create
-a new centralized authority — which contradicts the design. The answer to
-bad Norms is external Norm governance, not protocol-level intervention.
+Concentrating the detection of bad Norms inside RACKP would create a new
+centralized authority, which contradicts the design. The answer to bad Norms is
+external Norm governance, not something the protocol should intervene in.
 
-There is also an in-protocol floor: every RACKP-compliant assessment conforms
+There is, however, an in-protocol floor: every RACKP-compliant assessment conforms
 to the Standard Norm, and a layered Norm may add to it but MUST NOT override or
 weaken any of its individual norms (RFC-0001 §9.1). A self-authored Norm can
 therefore only make an assessment *stricter* — it can never define the baseline
@@ -376,14 +374,14 @@ Not by itself. Fault values are reference shares relative to the declared
 Norms, and they are not meaningful in isolation. A 0.5 / 0.5 / 0.0 result
 means two very different things depending on `technical_violation`:
 
-- **`technical_violation` absent** — no norm deviation was detected for
+- **`technical_violation` absent**: no norm deviation was detected for
   either party. Incidents can occur even when no one deviates from the
   declared norms; the 0.5 / 0.5 baseline expresses the absence of
   norm-based differentiation, not a finding of mutual fault. The
   substantive record of a no-fault outcome — that both parties conformed
   and the Referee found no basis to differentiate them — is in the
   detailed report.
-- **`technical_violation` present** — deviations were detected on both
+- **`technical_violation` present**: deviations were detected on both
   sides, and the Referee's documented analysis assigned equal shares.
 
 For this reason, RACKP-conformant applications that display fault values
@@ -423,22 +421,22 @@ framework, or legal regime.
 RACKP is relevant to any party that creates, deploys, or is affected by AI
 decisions:
 
-- **AI developers and operators** — RACKP makes maximum liability calculable
+- **AI developers and operators**: RACKP makes maximum liability calculable
   in advance. By anchoring to a Keeper from the start and declaring a Norm,
   developers can demonstrate conformance and bound their exposure.
-- **Content creators** — The Proof of Human Involvement certificate provides
+- **Content creators**: The Proof of Human Involvement certificate provides
   a verifiable record of human involvement in the creation process, based on
   that process rather than the final output. This is useful against deepfake
   accusations and for asserting human authorship in AI-saturated markets:
   the claim is backed by an auditable anchored record instead of mere
   assertion.
-- **AI training pipeline operators** — PoHI certificates allow training
+- **AI training pipeline operators**: PoHI certificates allow training
   pipelines to preferentially select human-derived data, preventing model
   collapse caused by training on AI-generated content.
-- **Insurers and risk managers** — A standardized fault contribution score
+- **Insurers and risk managers**: A standardized fault contribution score
   makes AI risk priceable and distributable across a market, in the same
   way that vehicle fault assessment made automotive insurance possible.
-- **Courts and regulators** — RACKP assessments are not legal verdicts, but
+- **Courts and regulators**: RACKP assessments are not legal verdicts, but
   the tamper-proof evidence record and numeric fault score provide structured
   input to legal proceedings.
 
@@ -561,29 +559,27 @@ operate. That record is what RACKP is built on.
 
 RACKP does not:
 
-- Determine compensation amounts or criminal liability — those are delegated
-  to judicial systems.
-- Guarantee that its assessment will be accepted as evidence in any particular
-  jurisdiction — that is for courts to decide.
-- Enforce payment or participation — a party that ignores the protocol accepts
-  an unfavorable assessment record, but RACKP has no enforcement mechanism
-  beyond that.
-- Define what Norms say — RACKP provides the structure for declaring and
+- **Determine compensation amounts or criminal liability**: these are left to
+  judicial systems.
+- **Guarantee acceptance as evidence in any particular jurisdiction**: that is
+  for courts to decide.
+- **Define what Norms say**: RACKP provides the structure for declaring and
   applying Norms, but their content is the responsibility of the domain
   authority that creates them.
-- Cover edge-deployed AI (vehicles, medical devices) in the current version —
-  offline and air-gapped environments are a known limitation, deferred to
-  a future phase. This is an area where RACKP cannot design a solution alone;
-  it requires collaboration with those who understand the constraints of
-  embedded systems, vehicle OS architectures, and hardware security modules.
-  We actively welcome discussion with anyone working in this space.
-- Deter or stop actors who have no intention of participating honestly —
-  RACKP is designed for parties willing to engage in good faith. Malicious
-  actors, state-level threats, and those who refuse to participate fall
-  outside the protocol's scope. Deterrence and enforcement against such
-  actors is the responsibility of law enforcement, regulation, and technical
-  countermeasures operating at a different layer. RACKP records
-  non-participation, but has no enforcement mechanism beyond that.
+- **Enforce payment or participation**: a party that ignores the protocol
+  accepts an unfavorable assessment record, but RACKP has no enforcement
+  mechanism beyond that.
+- **Deter or stop actors with no intention of participating honestly**: RACKP is
+  designed for parties willing to engage in good faith. Malicious actors,
+  state-level threats, and those who refuse to participate fall outside its
+  scope; deterrence and enforcement against them is the job of law enforcement,
+  regulation, and technical countermeasures operating at a different layer.
+- **Cover edge-deployed AI (vehicles, medical devices) in the current version**:
+  offline and air-gapped environments are a known limitation, deferred to a
+  future phase. RACKP cannot design this alone; it requires collaboration with
+  those who understand the constraints of embedded systems, vehicle OS
+  architectures, and hardware security modules. We actively welcome discussion
+  with anyone working in this space.
 
 ---
 
