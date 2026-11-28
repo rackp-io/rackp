@@ -190,7 +190,7 @@ RefereeがActorとなる事案では、当該RefereeのCONTRIBUTION_RESULTおよ
 
 ### 2.6 端末認証とデジタル署名
 
-すべてのメッセージの`signature`フィールドは**Ed25519**アルゴリズムによるデジタル署名でなければなりません（MUST）。署名対象は**RFC 8785（JSON Canonicalization Scheme）**に従ってcanonical化されたメッセージ本体（`signature`フィールドを除く全フィールド）です。
+すべてのメッセージの`signature`フィールドは**Ed25519**アルゴリズムによるデジタル署名でなければなりません（MUST）。署名対象は**RFC 8785**（JSON Canonicalization Scheme）に従ってcanonical化されたメッセージ本体（`signature`フィールドを除く全フィールド）です。
 
 **公開鍵の登録と管理：**
 
